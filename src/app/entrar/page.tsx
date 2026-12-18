@@ -27,7 +27,7 @@ function EntrarForm() {
   async function signIn(e: React.FormEvent) {
     e.preventDefault();
     if (!supabase) {
-      setMessage("O Supabase ainda não foi configurado (.env.local). Veja o README.");
+      setMessage("O Supabase ainda não foi configurado neste ambiente. Veja o README.");
       return;
     }
     setLoading(true);
@@ -46,9 +46,29 @@ function EntrarForm() {
     }
   }
 
+  async function resetPassword() {
+    if (!supabase) {
+      setMessage("O Supabase ainda não foi configurado. Veja o README.");
+      return;
+    }
+    if (!email.trim()) {
+      setMessage("Preencha seu email acima e clique em “Esqueci minha senha” de novo.");
+      return;
+    }
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? window.location.origin;
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${siteUrl}/redefinir-senha`,
+    });
+    setMessage(
+      error
+        ? "Não consegui enviar o email de recuperação. Confira o email e tente de novo."
+        : "Se esse email tiver conta no VISTRA, um link para criar nova senha acabou de ser enviado. Confira sua caixa de entrada.",
+    );
+  }
+
   async function signInOAuth(provider: "google" | "discord") {
     if (!supabase) {
-      setMessage("O Supabase ainda não foi configurado (.env.local). Veja o README.");
+      setMessage("O Supabase ainda não foi configurado neste ambiente. Veja o README.");
       return;
     }
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? window.location.origin;
@@ -100,6 +120,13 @@ function EntrarForm() {
           {loading ? "Entrando…" : "Entrar"}
         </button>
       </form>
+      <button
+        type="button"
+        className="muted mt-3 text-sm underline"
+        onClick={resetPassword}
+      >
+        Esqueci minha senha
+      </button>
 
       <div className="my-6 flex items-center gap-3" aria-hidden>
         <span className="h-px flex-1" style={{ background: "var(--border)" }} />
