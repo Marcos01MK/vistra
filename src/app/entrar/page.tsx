@@ -38,7 +38,7 @@ function EntrarForm() {
     setLoading(false);
     if (error) {
       setMessage(
-        "Não consegui entrar. Confira email e senha — a conta precisa ter sido criada por quem te convidou (o cadastro público está fechado).",
+        `Não consegui entrar (${error.message}). Confira email e senha — a conta precisa ter sido criada por quem te convidou (o cadastro público está fechado).`,
       );
     } else {
       router.push(next.startsWith("/app") ? next : "/app");
