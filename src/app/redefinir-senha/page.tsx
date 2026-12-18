@@ -11,6 +11,7 @@ import { siteConfig } from "@/config/site";
 export default function RedefinirSenhaPage() {
   const router = useRouter();
   const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [message, setMessage] = useState<string | null>(null);
@@ -22,15 +23,52 @@ export default function RedefinirSenhaPage() {
     let cancelled = false;
 
     async function init() {
+      const query = new URLSearchParams(window.location.search);
+      const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+
+      // Link expirado/inválido: o Supabase devolve o erro na URL.
+      if (query.get("error") || hash.get("error")) {
+        if (!cancelled) setFailed(true);
+        return;
+      }
+
       // Fluxo PKCE: ?code=... na URL.
-      const code = new URLSearchParams(window.location.search).get("code");
+      const code = query.get("code");
       if (code) {
         await supabase!.auth.exchangeCodeForSession(code);
       }
-      // Fluxo implícito: tokens no hash são consumidos pelo cliente ao
-      // carregar (detectSessionInUrl); getSession confirma a sessão.
-      const { data } = await supabase!.auth.getSession();
-      if (!cancelled && data.session) setReady(true);
+
+      // Template novo do Supabase: ?token_hash=...&type=recovery
+      const tokenHash = query.get("token_hash");
+      if (tokenHash) {
+        await supabase!.auth.verifyOtp({
+          type: "recovery",
+          token_hash: tokenHash,
+        });
+      }
+
+      // Fluxo implícito: tokens no hash (#access_token=...&refresh_token=...).
+      // Não confiamos só no detectSessionInUrl: aplicamos a sessão na mão.
+      const accessToken = hash.get("access_token");
+      const refreshToken = hash.get("refresh_token");
+      if (accessToken && refreshToken) {
+        await supabase!.auth.setSession({
+          access_token: accessToken,
+          refresh_token: refreshToken,
+        });
+      }
+
+      // Confirma a sessão, com algumas tentativas (o cliente pode ainda
+      // estar processando a URL).
+      for (let attempt = 0; attempt < 10 && !cancelled; attempt++) {
+        const { data } = await supabase!.auth.getSession();
+        if (data.session) {
+          if (!cancelled) setReady(true);
+          return;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      }
+      if (!cancelled) setFailed(true);
     }
     init();
 
@@ -79,12 +117,18 @@ export default function RedefinirSenhaPage() {
 
       {!ready ? (
         <p className="card mt-6 p-4 text-sm">
-          Validando o link de recuperação… Se nada acontecer, o link pode ter
-          expirado. Volte para{" "}
-          <Link href="/entrar" className="underline">
-            entrar
-          </Link>{" "}
-          e peça um novo em “Esqueci minha senha”.
+          {failed ? (
+            <>
+              Esse link de recuperação expirou ou já foi usado. Volte para{" "}
+              <Link href="/entrar" className="underline">
+                entrar
+              </Link>{" "}
+              e peça um novo em “Esqueci minha senha” — e abra o email mais
+              recente, clicando uma vez só.
+            </>
+          ) : (
+            "Validando o link de recuperação…"
+          )}
         </p>
       ) : (
         <form onSubmit={submit} className="mt-8 space-y-3">
