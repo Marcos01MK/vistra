@@ -61,7 +61,7 @@ function EntrarForm() {
     });
     setMessage(
       error
-        ? "Não consegui enviar o email de recuperação. Confira o email e tente de novo."
+        ? `Não consegui enviar o email de recuperação (${error.message}). Se for limite de envios, espere alguns minutos e tente de novo.`
         : "Se esse email tiver conta no VISTRA, um link para criar nova senha acabou de ser enviado. Confira sua caixa de entrada.",
     );
   }
