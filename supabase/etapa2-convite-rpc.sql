@@ -1,11 +1,3 @@
--- ============================================================
--- VISTRA · Etapa 2 · (OPCIONAL) validação pública de convite
--- Rode no SQL Editor do Supabase se quiser que a tela /convite
--- confirme na hora se um código existe / já foi usado / expirou.
--- Sem isto, a tela funciona igual, só que a confirmação é manual
--- (a tabela invite_codes continua visível só para admin).
--- A função devolve apenas um status, nunca os dados do convite.
--- ============================================================
 
 create or replace function public.validate_invite_code(p_code text)
 returns text
