@@ -2,7 +2,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-// Convite leve de primeiro acesso (username ainda é o gerado automaticamente).
 export function OnboardingBanner() {
   const [show, setShow] = useState(false);
   useEffect(() => {

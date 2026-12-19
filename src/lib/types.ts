@@ -1,4 +1,3 @@
-// Tipos espelhando o schema (supabase/migrations/20261218000001_init.sql).
 
 export interface Profile {
   id: string;
@@ -75,7 +74,6 @@ export interface PostRow {
   comments_count: number;
 }
 
-// Username gerado pelo trigger handle_new_user termina em "-<6 hex do uuid>".
 export function isAutoUsername(username: string): boolean {
   return /-[0-9a-f]{6}$/i.test(username);
 }

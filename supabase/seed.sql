@@ -1,10 +1,3 @@
--- ============================================================
--- VISTRA · seed da Etapa 1
--- Rode DEPOIS da migration, no SQL Editor do Supabase.
--- Pode rodar de novo sem duplicar (on conflict do nothing/update).
--- Capas (poster_url/backdrop_url) ficam null de propósito:
--- nada de hotlink; as capas reais entram pelo painel/admin depois.
--- ============================================================
 
 insert into public.categories (name, slug, status_labels, sort_order) values
   ('Filmes',  'filmes',  '["Quero assistir", "Assistindo", "Assisti", "Abandonei"]'::jsonb, 1),
@@ -47,7 +40,6 @@ insert into public.genres (name, slug) values
   ('RPG', 'rpg')
 on conflict (slug) do nothing;
 
--- 12 títulos de exemplo (2 por categoria), sem capa por enquanto.
 insert into public.titles (category_id, title, slug, original_title, synopsis, release_year, metadata)
 select c.id, v.title, v.slug, v.original_title, v.synopsis, v.release_year, v.metadata::jsonb
 from (values
@@ -91,7 +83,6 @@ from (values
 join public.categories c on c.slug = v.category_slug
 on conflict (slug) do nothing;
 
--- Alguns vínculos título ↔ plataforma (Brasil) e título ↔ gênero.
 insert into public.title_platforms (title_id, platform_id, country, verified_at)
 select t.id, p.id, 'BR', now()
 from (values

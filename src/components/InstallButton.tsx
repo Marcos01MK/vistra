@@ -33,7 +33,6 @@ export function InstallButton() {
       if (choice.outcome === "accepted") setInstalled(true);
       setDeferred(null);
     } else {
-      // iPhone/iPad (Safari) não tem beforeinstallprompt: mostra o passo a passo.
       setShowIosHelp((v) => !v);
     }
   }

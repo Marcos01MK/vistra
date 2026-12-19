@@ -5,9 +5,6 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { siteConfig } from "@/config/site";
 
-// Destino do link "redefinir senha" enviado pelo Supabase por email.
-// O link traz uma sessão temporária de recuperação (código na URL ou
-// tokens no hash); com ela, o usuário define a nova senha.
 export default function RedefinirSenhaPage() {
   const router = useRouter();
   const [ready, setReady] = useState(false);
@@ -26,19 +23,16 @@ export default function RedefinirSenhaPage() {
       const query = new URLSearchParams(window.location.search);
       const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
 
-      // Link expirado/inválido: o Supabase devolve o erro na URL.
       if (query.get("error") || hash.get("error")) {
         if (!cancelled) setFailed(true);
         return;
       }
 
-      // Fluxo PKCE: ?code=... na URL.
       const code = query.get("code");
       if (code) {
         await supabase!.auth.exchangeCodeForSession(code);
       }
 
-      // Template novo do Supabase: ?token_hash=...&type=recovery
       const tokenHash = query.get("token_hash");
       if (tokenHash) {
         await supabase!.auth.verifyOtp({
@@ -47,8 +41,6 @@ export default function RedefinirSenhaPage() {
         });
       }
 
-      // Fluxo implícito: tokens no hash (#access_token=...&refresh_token=...).
-      // Não confiamos só no detectSessionInUrl: aplicamos a sessão na mão.
       const accessToken = hash.get("access_token");
       const refreshToken = hash.get("refresh_token");
       if (accessToken && refreshToken) {
@@ -58,8 +50,6 @@ export default function RedefinirSenhaPage() {
         });
       }
 
-      // Confirma a sessão, com algumas tentativas (o cliente pode ainda
-      // estar processando a URL).
       for (let attempt = 0; attempt < 10 && !cancelled; attempt++) {
         const { data } = await supabase!.auth.getSession();
         if (data.session) {

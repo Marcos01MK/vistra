@@ -1,6 +1,5 @@
 import type { Config } from "tailwindcss";
 
-// Tokens monocromáticos estritos do VISTRA (preto, branco e cinzas neutros).
 const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {

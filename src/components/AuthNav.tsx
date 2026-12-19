@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
-// Navegação do topo que sabe se a pessoa já entrou.
 export function AuthNav() {
   const [logged, setLogged] = useState<boolean | null>(null);
   useEffect(() => {

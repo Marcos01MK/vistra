@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { formatScore } from "@/lib/format";
 
-// Avaliar (0–10), status da categoria e salvar na lista "Salvos".
 export function TitleActions({
   meId,
   titleId,
@@ -88,7 +87,6 @@ export function TitleActions({
     const supabase = createClient();
     if (!supabase) return;
     setBusy("saved");
-    // Lista padrão "Salvos": cria se ainda não existir.
     let { data: list } = await supabase
       .from("lists")
       .select("id")

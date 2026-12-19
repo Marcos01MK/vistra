@@ -6,7 +6,6 @@ const POST_SELECT =
   "author:profiles(id, username, display_name, avatar_url), " +
   "work:titles(id, title, slug, poster_url)";
 
-// Busca posts (feed ou de um perfil) já com contagem de comentários.
 export async function fetchPosts(
   supabase: SupabaseClient,
   opts: { userIds?: string[]; userId?: string; limit?: number },

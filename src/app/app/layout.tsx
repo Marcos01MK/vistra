@@ -8,8 +8,6 @@ import { OnboardingBanner } from "@/components/OnboardingBanner";
 
 export const dynamic = "force-dynamic";
 
-// Shell da área logada. O middleware já barra deslogados; aqui reforçamos
-// e tratamos o ambiente sem .env.local sem quebrar.
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { supabase, user, profile } = await getAuth();
 
@@ -70,7 +68,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
       {children}
 
-      {/* Navegação inferior no celular */}
       <nav
         aria-label="Navegação"
         className="fixed inset-x-0 bottom-0 z-20 border-t backdrop-blur sm:hidden"

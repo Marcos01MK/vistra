@@ -1,4 +1,3 @@
-// Avatar com <img> puro: aceita qualquer URL e preserva GIF animado.
 export function Avatar({
   url,
   name,

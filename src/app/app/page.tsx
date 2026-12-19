@@ -7,10 +7,9 @@ import { InstallButton } from "@/components/InstallButton";
 
 export const dynamic = "force-dynamic";
 
-// Início: feed calmo com posts próprios e de quem você segue.
 export default async function FeedPage() {
   const { supabase, user, profile } = await getAuth();
-  if (!supabase || !user) return null; // layout/middleware já trataram
+  if (!supabase || !user) return null;
 
   const [{ data: following }, { data: works }] = await Promise.all([
     supabase.from("follows").select("following_id").eq("follower_id", user.id),

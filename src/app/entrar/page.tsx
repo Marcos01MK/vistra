@@ -15,7 +15,6 @@ function EntrarForm() {
   const [loading, setLoading] = useState(false);
   const supabase = createClient();
 
-  // Já entrou? Vai direto para o app.
   useEffect(() => {
     if (!supabase) return;
     supabase.auth.getSession().then(({ data }) => {

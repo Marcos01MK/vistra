@@ -2,7 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Tema monocromático: escuro por padrão, claro via [data-theme="light"]. */
 :root {
   --bg: #0a0a0a;
   --surface: #141414;
@@ -72,7 +71,6 @@ body {
   font-weight: 700; filter: grayscale(1); opacity: .75;
 }
 
-/* ---------- Etapa 2 ---------- */
 .chip {
   border: 1px solid var(--border); border-radius: 999px;
   padding: 0.4rem 0.9rem; font-size: 0.875rem; background: transparent;

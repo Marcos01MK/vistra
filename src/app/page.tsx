@@ -14,7 +14,6 @@ const FALLBACK_PLATFORMS = [
 ];
 
 export default async function HomePage() {
-  // Categorias e plataformas vêm do banco (admin cadastra, landing acompanha).
   let categories = FALLBACK_CATEGORIES;
   let platforms: Pick<Platform, "name" | "logo_url">[] = FALLBACK_PLATFORMS.map(
     (name) => ({ name, logo_url: null }),

@@ -1,6 +1,3 @@
--- VISTRA: permissões de tabela para a API (anon/authenticated).
--- As policies de RLS continuam valendo por cima destas permissões.
--- Rode uma vez no SQL Editor se a API responder "permission denied for table".
 
 grant usage on schema public to anon, authenticated;
 

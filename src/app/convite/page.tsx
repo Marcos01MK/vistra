@@ -4,8 +4,6 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { siteConfig } from "@/config/site";
 
-// Beta fechada: valida o código quando possível, mas a criação da conta
-// ainda é manual (o admin cria/libera o email). Ativação automática: depois.
 export default function ConvitePage() {
   const [code, setCode] = useState("");
   const [message, setMessage] = useState<string | null>(null);
@@ -26,7 +24,6 @@ export default function ConvitePage() {
     }
     setBusy(true);
 
-    // 1) RPC opcional (supabase/etapa2-convite-rpc.sql): valida sem expor a tabela.
     const { data: rpcData, error: rpcError } = await supabase.rpc(
       "validate_invite_code",
       { p_code: clean },
@@ -45,8 +42,6 @@ export default function ConvitePage() {
       return;
     }
 
-    // 2) Sem RPC: a tabela de convites é só do admin (RLS), então quem não
-    //    está logado não consegue confirmar sozinho. Dizemos isso com calma.
     const { data: rows } = await supabase
       .from("invite_codes")
       .select("code, used_at, expires_at")

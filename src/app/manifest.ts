@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
 
-// Gera /manifest.webmanifest a partir da configuração única do site.
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: siteConfig.name,

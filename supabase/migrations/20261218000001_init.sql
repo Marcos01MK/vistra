@@ -1,14 +1,8 @@
--- ============================================================
--- VISTRA · Etapa 1 · schema inicial (beta fechada, custo zero)
--- Rode no Supabase: SQL Editor > New query > colar tudo > Run.
--- Depois rode supabase/seed.sql.
--- ============================================================
 
 create extension if not exists pgcrypto;
 create extension if not exists citext;
 create extension if not exists pg_trgm;
 
--- ---------- helpers ----------
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
@@ -19,7 +13,6 @@ begin
 end;
 $$;
 
--- ---------- perfis ----------
 create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   username citext not null unique,
@@ -50,7 +43,6 @@ as $$
   );
 $$;
 
--- Impede usuário comum de se promover a admin ou se desbanir.
 create or replace function public.guard_profile_privileges()
 returns trigger
 language plpgsql
@@ -76,7 +68,6 @@ create trigger profiles_set_updated_at
   before update on public.profiles
   for each row execute function public.set_updated_at();
 
--- Cria o perfil automaticamente quando um usuário nasce no Auth.
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
@@ -116,7 +107,6 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
--- ---------- convites (beta fechada) ----------
 create table if not exists public.invite_codes (
   id uuid primary key default gen_random_uuid(),
   code text not null unique,
@@ -128,7 +118,6 @@ create table if not exists public.invite_codes (
   created_at timestamptz not null default now()
 );
 
--- ---------- catálogo dinâmico ----------
 create table if not exists public.categories (
   id uuid primary key default gen_random_uuid(),
   name text not null,
@@ -183,7 +172,6 @@ create table if not exists public.titles (
   updated_at timestamptz not null default now()
 );
 
--- Uma obra importada não duplica: (fonte, id externo) é único quando existe.
 create unique index if not exists titles_external_unique
   on public.titles (external_source, external_id)
   where external_source is not null and external_id is not null;
@@ -207,7 +195,6 @@ create table if not exists public.title_platforms (
   primary key (title_id, platform_id, country)
 );
 
--- ---------- interações com obras ----------
 create table if not exists public.ratings (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles (id) on delete cascade,
@@ -254,7 +241,6 @@ create trigger ratings_set_updated_at
   before update on public.ratings
   for each row execute function public.set_updated_at();
 
--- ---------- listas ----------
 create table if not exists public.lists (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles (id) on delete cascade,
@@ -273,7 +259,6 @@ create table if not exists public.list_items (
   primary key (list_id, title_id)
 );
 
--- ---------- social ----------
 create table if not exists public.follows (
   follower_id uuid not null references public.profiles (id) on delete cascade,
   following_id uuid not null references public.profiles (id) on delete cascade,
@@ -306,7 +291,6 @@ create table if not exists public.comments (
 
 create index if not exists comments_post_idx on public.comments (post_id);
 
--- updated_at nas tabelas que têm a coluna
 do $$
 declare t text;
 begin
@@ -320,10 +304,6 @@ begin
 end;
 $$;
 
--- ============================================================
--- RLS: leitura pública do catálogo/perfis/posts;
--- escrita só do dono; catálogo, plataformas e convites só admin.
--- ============================================================
 alter table public.profiles enable row level security;
 alter table public.invite_codes enable row level security;
 alter table public.categories enable row level security;
@@ -340,7 +320,6 @@ alter table public.follows enable row level security;
 alter table public.posts enable row level security;
 alter table public.comments enable row level security;
 
--- profiles
 drop policy if exists "profiles_read" on public.profiles;
 create policy "profiles_read" on public.profiles for select using (true);
 drop policy if exists "profiles_update_own" on public.profiles;
@@ -348,12 +327,10 @@ create policy "profiles_update_own" on public.profiles for update
   using (auth.uid() = id or public.is_admin())
   with check (auth.uid() = id or public.is_admin());
 
--- convites: ninguém lê pelo app; só admin gerencia.
 drop policy if exists "invites_admin" on public.invite_codes;
 create policy "invites_admin" on public.invite_codes for all
   using (public.is_admin()) with check (public.is_admin());
 
--- catálogo: leitura pública, escrita admin.
 do $$
 declare t text;
 begin
@@ -369,7 +346,6 @@ begin
 end;
 $$;
 
--- ratings e status: leitura pública, escrita do dono.
 drop policy if exists "ratings_read" on public.ratings;
 create policy "ratings_read" on public.ratings for select using (true);
 drop policy if exists "ratings_write_own" on public.ratings;
@@ -382,7 +358,6 @@ drop policy if exists "status_write_own" on public.user_title_status;
 create policy "status_write_own" on public.user_title_status for all
   using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
--- listas: pública ou do dono; escrita do dono.
 drop policy if exists "lists_read" on public.lists;
 create policy "lists_read" on public.lists for select
   using (is_public or auth.uid() = user_id);
@@ -401,14 +376,12 @@ create policy "list_items_write_own" on public.list_items for all
   using (exists (select 1 from public.lists l where l.id = list_id and l.user_id = auth.uid()))
   with check (exists (select 1 from public.lists l where l.id = list_id and l.user_id = auth.uid()));
 
--- follows: leitura pública; seguir/desseguir só por si.
 drop policy if exists "follows_read" on public.follows;
 create policy "follows_read" on public.follows for select using (true);
 drop policy if exists "follows_write_own" on public.follows;
 create policy "follows_write_own" on public.follows for all
   using (auth.uid() = follower_id) with check (auth.uid() = follower_id);
 
--- posts e comentários: leitura pública; escrita do dono (admin modera).
 drop policy if exists "posts_read" on public.posts;
 create policy "posts_read" on public.posts for select using (true);
 drop policy if exists "posts_insert_own" on public.posts;
@@ -435,11 +408,6 @@ drop policy if exists "comments_delete_own" on public.comments;
 create policy "comments_delete_own" on public.comments for delete
   using (auth.uid() = user_id or public.is_admin());
 
--- ============================================================
--- Storage: bucket público profile-media (avatar/banner/background).
--- Leitura pública; cada usuário escreve só na pasta <seu-id>/...
--- Limites: arquivo até 5 MB; PNG, JPG, WEBP e GIF (GIF mantém animação).
--- ============================================================
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
   'profile-media', 'profile-media', true, 5242880,
@@ -479,9 +447,6 @@ create policy "profile_media_delete_own" on storage.objects for delete
     and auth.uid()::text = (storage.foldername(name))[1]
   );
 
--- VISTRA: permissões de tabela para a API (anon/authenticated).
--- As policies de RLS continuam valendo por cima destas permissões.
--- Rode uma vez no SQL Editor se a API responder "permission denied for table".
 
 grant usage on schema public to anon, authenticated;
 

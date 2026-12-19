@@ -1,5 +1,3 @@
-// Service worker simples do VISTRA (Etapa 1):
-// cache do shell para abrir rápido e fallback offline.
 const CACHE = "vistra-shell-v1";
 const SHELL = [
   "/",
@@ -29,17 +27,15 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return; // Supabase e externos: direto na rede.
+  if (url.origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
-    // Páginas: rede primeiro, offline.html se estiver sem internet.
     event.respondWith(
       fetch(request).catch(() => caches.match("/offline.html")),
     );
     return;
   }
 
-  // Arquivos estáticos: cache primeiro, rede depois.
   event.respondWith(
     caches.match(request).then(
       (cached) =>

@@ -1,5 +1,3 @@
-// Capa da obra: cores reais quando há poster_url; sem capa, placeholder
-// monocromático com a tipografia do título.
 export function Poster({
   title,
   posterUrl,

@@ -90,7 +90,6 @@ export default async function PerfilPage({
 
   return (
     <div className="relative overflow-hidden rounded-2xl">
-      {/* Background customizável da página do perfil */}
       {profile.background_url && (
         <div className="absolute inset-0" aria-hidden>
           {/* eslint-disable-next-line @next/next/no-img-element */}

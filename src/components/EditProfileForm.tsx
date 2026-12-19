@@ -8,9 +8,9 @@ import type { Profile, SpotifyPlaylist } from "@/lib/types";
 type MediaKind = "avatar" | "banner" | "background";
 
 interface MediaState {
-  url: string | null; // URL atual (salva ou colada)
-  file: File | null; // arquivo novo aguardando upload
-  preview: string | null; // objectURL do arquivo novo
+  url: string | null;
+  file: File | null;
+  preview: string | null;
 }
 
 const MEDIA_LABELS: Record<MediaKind, string> = {
@@ -25,7 +25,6 @@ function extOf(file: File): string {
   return file.type.split("/")[1]?.replace("jpeg", "jpg") ?? "png";
 }
 
-// Caminho dentro do bucket a partir de uma URL pública do próprio storage.
 function storagePathOf(url: string | null): string | null {
   if (!url) return null;
   const marker = "/storage/v1/object/public/profile-media/";
@@ -90,7 +89,6 @@ export function EditProfileForm({ profile }: { profile: Profile }) {
       setMessage("Essa playlist já está no seu perfil.");
       return;
     }
-    // Título/capa via oEmbed público; se falhar, guarda só o link.
     let title = "Playlist do Spotify";
     let cover: string | null = null;
     try {
@@ -103,7 +101,6 @@ export function EditProfileForm({ profile }: { profile: Profile }) {
         if (data.thumbnail_url) cover = data.thumbnail_url;
       }
     } catch {
-      // sem rede/CORS: segue com o link puro
     }
     setPlaylists((p) => [...p, { url, title, cover }]);
     setPlaylistUrl("");
@@ -129,7 +126,6 @@ export function EditProfileForm({ profile }: { profile: Profile }) {
     };
     const oldPaths: string[] = [];
 
-    // Upload dos arquivos novos para profile-media/<meu-id>/...
     for (const kind of ["avatar", "banner", "background"] as MediaKind[]) {
       const state = media[kind];
       if (!state.file) continue;
@@ -177,7 +173,6 @@ export function EditProfileForm({ profile }: { profile: Profile }) {
       return;
     }
 
-    // Limpeza best-effort das imagens antigas substituídas.
     if (oldPaths.length > 0) {
       await supabase.storage.from("profile-media").remove(oldPaths);
     }

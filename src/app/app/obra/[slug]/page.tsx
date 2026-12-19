@@ -108,7 +108,6 @@ export default async function ObraPage({
         ← Catálogo
       </Link>
 
-      {/* Banner apagado atrás, capa nítida na frente */}
       <div className="relative mt-4 overflow-hidden rounded-2xl border" style={{ borderColor: "var(--border)" }}>
         <div className="absolute inset-0" aria-hidden>
           {title.backdrop_url ? (

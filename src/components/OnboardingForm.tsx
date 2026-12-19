@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import type { Profile } from "@/lib/types";
 
-// Primeiro acesso: trocar o username gerado automaticamente.
 export function OnboardingForm({ profile }: { profile: Profile }) {
   const router = useRouter();
   const [username, setUsername] = useState("");
@@ -47,7 +46,7 @@ export function OnboardingForm({ profile }: { profile: Profile }) {
         Seu @username
         <input
           className="input mt-1"
-          placeholder="ex.: sauruszenze"
+          placeholder="ex.: seu-usuario"
           value={username}
           maxLength={30}
           onChange={(e) => setUsername(e.target.value)}

@@ -5,7 +5,6 @@ import { createClient } from "@/lib/supabase/client";
 import { slugify } from "@/lib/format";
 import type { Category, Genre, Platform } from "@/lib/types";
 
-// Admin mínimo: cadastrar obra e plataforma (RLS só deixa admin escrever).
 export function AdminForms({
   categories,
   platforms,
@@ -19,7 +18,6 @@ export function AdminForms({
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  // Obra
   const [title, setTitle] = useState("");
   const [originalTitle, setOriginalTitle] = useState("");
   const [categoryId, setCategoryId] = useState(categories[0]?.id ?? "");
@@ -32,7 +30,6 @@ export function AdminForms({
   const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>([]);
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
 
-  // Plataforma
   const [platformName, setPlatformName] = useState("");
   const [platformLogo, setPlatformLogo] = useState("");
   const [platformSite, setPlatformSite] = useState("");
@@ -54,7 +51,6 @@ export function AdminForms({
     setMessage(null);
     const baseSlug = slugify(title) || "obra";
     let inserted: { id: string; slug: string } | null = null;
-    // Slug único: se colidir, tenta com sufixo curto.
     for (const slug of [baseSlug, `${baseSlug}-${Date.now().toString(36).slice(-4)}`]) {
       const { data, error } = await supabase
         .from("titles")

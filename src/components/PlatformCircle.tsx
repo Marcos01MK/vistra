@@ -1,6 +1,5 @@
 import type { Platform } from "@/lib/types";
 
-// Botão circular de plataforma com o nome embaixo (logo ou inicial).
 export function PlatformCircle({
   platform,
   selected,
